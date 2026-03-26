@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>りくの今日の気分占い 🐾</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
+    body {
+      font-family: 'AXIS', 'Noto Sans JP', sans-serif;
+      background: linear-gradient(135deg, #f8e4d3, #ffe6c7);
+      margin: 0;
+      padding: 40px 20px;
+      text-align: center;
+      min-height: 100vh;
+      color: #333;
+    }
+    h1 {
+      color: #d97706;
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+      text-shadow: 0 4px 8px rgba(217, 119, 6, 0.3);
+    }
+    button {
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 1.5rem;
+      padding: 20px 50px;
+      border: none;
+      border-radius: 50px;
+      background: #d97706;
+      color: white;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.4);
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 20px 0;
+    }
+    button:hover:not(:disabled) {
+      transform: scale(1.08);
+      background: #b45309;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    #result {
+      margin: 40px auto;
+      max-width: 480px;
+      background: white;
+      border-radius: 20px;
+      padding: 40px 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      min-height: 160px;
+      font-size: 1.5rem;
+      line-height: 1.7;
+      display: none;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    #result.show {
+      display: block;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    .share-btn {
+      margin-top: 20px;
+      background: #1da1f2;
+      padding: 14px 40px;
+      font-size: 1.1rem;
+      display: none;
+    }
+    .share-btn.show {
+      display: inline-block;
+      animation: popIn 0.5s 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+    .emoji {
+      font-size: 3.5rem;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐱 りくの今日の気分占い</h1>
+  
+  <button id="drawBtn" onclick="getFortune()">今すぐ占う！</button>
+
+  <div id="result">
+    <div id="emoji" class="emoji"></div>
+    <strong>りくの今日の気分：</strong><br>
+    <span id="fortuneText"></span>
+  </div>
+
+  <button class="share-btn" onclick="shareOnX()" id="shareBtn">
+    ✕ で友達にシェアする
+  </button>
+
+  <script>
+    const fortunes = [
+      { text: "「超ご機嫌！おやつ2個要求モード発動🐾」", emoji: "😸" },
+      { text: "「ちょっと眠い…膝の上で丸くなる権利行使中😻」", emoji: "😺" },
+      { text: "「草加の夜景を見ながら哲学タイム中🌃」", emoji: "🤔" },
+      { text: "「急に走り回る謎の運動会開催中！🏃」", emoji: "🐈‍⬛" },
+      { text: "「全力ゴロゴロ喉鳴らし可愛さMAX💕」", emoji: "😻" },
+      { text: "「箱があれば即入る箱入り猫モード📦」", emoji: "📦" },
+      { text: "「父ちゃんのジムに付き添ってトレーナーごっこ🔴」", emoji: "🔥" },
+      { text: "「窓辺もばっちりニャルソック中…🪟」", emoji: "👮" },
+      { text: "「お腹見せて完全無防備リラックス🐾」", emoji: "😺" },
+      { text: "「今日も世界一かわいいアメショでいるよ😼」", emoji: "🌟" },
+      { text: "「毛づくろいしながら人生を考える哲学猫🧘」", emoji: "🧘" },
+      { text: "「ママのPCに乗って仕事妨害する天才🐱」", emoji: "😈" },
+      { text: "「今日の目標：膝の上を独占する！👑」", emoji: "👑" },
+      { text: "「突然の高速ダッシュで部屋を制圧中🚀」", emoji: "💨" },
+      { text: "「ご飯の匂いに敏感すぎて即ダッシュ🍣」", emoji: "🍣" },
+      { text: "「ふかふかベッドで寝返り10回チャレンジ🛏️」", emoji: "😴" },
+      { text: "「愛の頭突きで人間の注意を引く作戦実行中🐾」", emoji: "🦋" },
+      { text: "「今日も最高にかわいい自分でいるよ✨」", emoji: "💖" },
+      { text: "「友達の猫と心でつながってるかも🌐」", emoji: "🐱" },
+      { text: "「ママに感謝のゴロゴロ送ってる💌」", emoji: "❤️" },
+      { text: "「モニターの前に座り込んで、作業を強制終了させる🖥️」", emoji: "💻" },
+      { text: "「美しいアメショ柄の渦巻きを整えるため、入念な毛づくろい🌀」", emoji: "✨" },
+      { text: "「お気に入りのハンモックでお昼寝タイム🍃」", emoji: "🎐" },
+      { text: "「お空から特大の肉球スタンプを押して応援中🐾」", emoji: "☁️" },
+      { text: "「ママの頭に、ハッキングを試みる🐱」", emoji: "⌨️" },
+      { text: "「ママが夜更かししてないか、空からじっと監視中👀」", emoji: "🦉" },
+      { text: "「カリカリの音がした気がして、幻のダッシュ💨」", emoji: "🥣" },
+      { text: "「お気に入りのおもちゃをくわえてドヤ顔😼」", emoji: "🐧" },
+      { text: "「ちゅ〜るの夢を見ています…🤤」", emoji: "💤" },
+      { text: "「今日もずっとそばにいるよ💕」", emoji: "🥰" },
+      { text: "「見えない敵と白熱のバトルを展開中⚔️」", emoji: "🤺" },
+      { text: "「ママの匂いがする布団のど真ん中を占拠！🛌」", emoji: "👑" },
+      { text: "「お空の仲間たちと、どっちが可愛いか自慢大会中🌟」", emoji: "🌈" },
+      { text: "「完璧なアンモニャイトの曲線美を自慢中⭕」", emoji: "💫" },
+      { text: "「尻尾をピンと立てて、ご機嫌なパトロール隊長🐈」", emoji: "🚔" },
+      { text: "「新しい段ボール箱の匂いを念入りにチェック中📦」", emoji: "🔍" },
+      { text: "「お空からエアー頭突きでおでこに愛をお見舞い！💖」", emoji: "🎯" },
+      { text: "「お水をごくごく飲んで、謎の満足顔💧」", emoji: "😋" },
+      { text: "「ママのお仕事、横からチェック中🌐」", emoji: "🧐" },
+      { text: "「今日もママのことが宇宙一だーいすき！🚀」", emoji: "💕" }
+    ];
+
+    function getFortune() {
+      const btn = document.getElementById('drawBtn');
+      const resultDiv = document.getElementById('result');
+      const shareBtn = document.getElementById('shareBtn');
+
+      resultDiv.classList.remove('show');
+      shareBtn.classList.remove('show');
+      btn.disabled = true;
+      btn.textContent = "りくが考え中...🐾";
+
+      setTimeout(() => {
+        const random = fortunes[Math.floor(Math.random() * fortunes.length)];
+        
+        document.getElementById('emoji').textContent = random.emoji;
+        document.getElementById('fortuneText').innerHTML = random.text;
+        
+        resultDiv.classList.add('show');
+        shareBtn.classList.add('show');
+        
+        btn.disabled = false;
+        btn.textContent = "もう一度占う！";
+      }, 1000);
+    }
+
+    function shareOnX() {
+      const resultText = document.getElementById('fortuneText').innerText;
+      const text = `りくの今日の気分占いやってみた🐾\n結果は… ${resultText}\n\n#りく占い`;
+      const url = window.location.href;
+      window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+    }
+  </script>
+</body>
+</html>
